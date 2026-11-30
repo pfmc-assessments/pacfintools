@@ -96,6 +96,7 @@ PullBDS.PacFIN <- function(
       length(verbose) == 1
   )
   file_species_code <- paste(pacfin_species_code, collapse = "--")
+  has_savedir <- !is.null(savedir) && length(savedir) > 0 && nzchar(savedir[1])
 
   # Pull from PacFIN
   if (verbose) {
@@ -311,11 +312,14 @@ PullBDS.PacFIN <- function(
       sep = ", ",
       last = " and "
     )
-    write.csv(
-      duplicates,
-      file.path(savedir, "duplicate_fish_id_recrods.csv"),
-      row.names = FALSE
-    )
+    if (has_savedir) {
+      write.csv(
+        duplicates,
+        file.path(savedir, "duplicate_fish_id_recrods.csv"),
+        row.names = FALSE
+      )
+    }
+
     cli::cli_alert_warning(
       "There are {nrow(duplicates)} duplicate records from data in {message} that
       have been removed from the final data. Duplicate records are most often
@@ -345,7 +349,7 @@ PullBDS.PacFIN <- function(
   }
 
   # Save appropriate summaries
-  if (!is.null(savedir)) {
+  if (has_savedir) {
     savefn <- file.path(
       savedir,
       paste(
@@ -355,7 +359,8 @@ PullBDS.PacFIN <- function(
         "bds",
         format(Sys.Date(), "%d.%b.%Y"),
         "RData"
-      ))
+      )
+    )
     save(bds.pacfin, file = savefn)
     return(invisible(bds.pacfin))
   } else {
